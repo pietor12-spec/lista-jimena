@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-26T18:57:21.706Z",
+ "updated": "2026-11-29T11:35:53.728Z",
  "items": [
   {
    "name": "Bañera plegable",
@@ -373,13 +373,13 @@
   {
    "name": "Biberón NUK Perfect Match vidrio 120 ml (arcoíris)",
    "brand": "NUK",
-   "price": 13,
+   "price": 29,
    "url": "https://amzn.eu/d/057Zf3AI",
    "urls": [
     "https://amzn.eu/d/057Zf3AI"
    ],
    "note": "Pack de 4",
-   "got": false,
+   "got": true,
    "img": "fotos/w53fn0zox5-mwr04eqe.jpg"
   },
   {
