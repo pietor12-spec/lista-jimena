@@ -215,6 +215,8 @@ button.wlink{width:100%;cursor:pointer;font-family:inherit}
 .osub{margin:4px 0 14px;padding-left:10px;border-left:3px solid var(--line)}
 .osh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:800;font-size:14px}.osh small{margin-left:auto;color:var(--mu);font-weight:800;font-size:12px;background:var(--card2);border-radius:99px;padding:2px 8px;white-space:nowrap}
 .oed{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px;cursor:pointer}
+.osh{cursor:pointer;background:var(--card2);border-radius:12px;padding:10px 12px}.osub.closed .ogrid{display:none}.osub.closed .osh .chev{transform:rotate(-90deg)}.osh .chev{color:var(--mu);transition:.2s}
+.osub{margin:0 0 8px}.osub:not(.closed) .osh{margin-bottom:10px}
 .secth{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.secth .sect{margin:0}.secth .btn{padding:9px 14px}
 .sect b{color:var(--tx);margin-left:6px;letter-spacing:.5px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -539,8 +541,9 @@ function outfits(){const O=live(S.outfits=S.outfits||[]);
   const allPh=O.filter(o=>its.some(i=>i.id==o.itemId)),tot=its.reduce((s,i)=>s+Math.max(+i.qty||1,O.filter(o=>o.itemId==i.id).length),0);
   const nd=allPh.filter(o=>o.dn=='dia').length,nn=allPh.filter(o=>o.dn=='noche').length;
   const subs=op?its.map(i=>{const ph=O.filter(o=>o.itemId==i.id),t2=Math.max(+i.qty||1,ph.length),miss=t2-ph.length;
-   return `<div class="osub"><div class="osh"><span class="ohn">${esc(i.name)}</span><small>${ph.length}/${t2}</small><button class="oed" data-a="oitem" data-v="${i.id}" title="Editar">✎</button></div>
-   <div class="ogrid">${ph.map(card).join('')}${Array.from({length:miss},(_,k)=>slot(i.id,ph.length+k+1)).join('')}</div></div>`}).join(''):'';
+   const sk='os:'+i.id,so=!!ui.open[sk];
+   return `<div class="osub ${so?'':'closed'}"><div class="osh" data-a="ogrp" data-v="${sk}"><span class="ohn">${esc(i.name)}</span><small>${ph.length}/${t2}</small><button class="oed" data-a="oitem" data-v="${i.id}" title="Editar">✎</button><span class="chev">▾</span></div>
+   <div class="ogrid">${so?ph.map(card).join('')+Array.from({length:miss},(_,k)=>slot(i.id,ph.length+k+1)).join(''):''}</div></div>`}).join(''):'';
   return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${esc(key)}"><span class="ohn">${OEMO[g]||'👕'} ${esc(g)}</span>${its.length>1?`<i class="odc">${its.length} tipos</i>`:''}${nd?`<i class="odc">☀️${nd}</i>`:''}${nn?`<i class="odc">🌙${nn}</i>`:''}<small>${allPh.length}/${tot}</small><span class="chev">▾</span></div>
   <div class="ogsubs">${subs}</div></div>`}).join('');
  const M=O.filter(o=>!o.itemId||!R.some(i=>i.id==o.itemId)),m={};M.forEach(o=>(m[o.cat||'Otros']=m[o.cat||'Otros']||[]).push(o));
@@ -560,10 +563,10 @@ function oItemSheet(id){const i=S.items.find(x=>x.id==id);if(!i)return;const gs=
  <div class="acts"><button class="btn ghost" data-a="closehelp">Cancelar</button><button class="btn" id="iok">Guardar</button></div></div>`;document.body.appendChild(d);
  d.querySelector('#iok').onclick=()=>{const n=d.querySelector('#in').value.trim(),g=d.querySelector('#ig').value.trim(),q=Math.max(1,+d.querySelector('#iq').value||1);if(!n)return;
   i.name=n;i.qty=q;const auto=(()=>{const t={...i};delete t.ogroup;return oGroup(t)})();if(g&&g!=auto)i.ogroup=g;else delete i.ogroup;
-  live(S.outfits||[]).filter(o=>o.itemId==i.id).forEach(o=>{});persist(i);ui.open['og:'+oGroup(i)]=true;d.remove();outfits()}}
+  live(S.outfits||[]).filter(o=>o.itemId==i.id).forEach(o=>{});persist(i);ui.open['og:'+oGroup(i)]=true;ui.open['os:'+i.id]=true;d.remove();outfits()}}
 function oShot(itemId){const i=S.items.find(x=>x.id==itemId);if(!i)return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;toast('Subiendo foto…');try{const shot=await shrink(f),id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),img=await uploadPhoto(id,shot);
-  S.outfits=S.outfits||[];const o={id,itemId,cat:'Ropa',name:'',size:'',note:'',img};S.outfits.push(o);persist(o);ui.open['og:'+oGroup(i)]=true;if(ui.tab=='outfits')outfits();oSheet(o)}catch(e){toast('No se pudo subir la foto. ¿Hay conexión?')}};
+  S.outfits=S.outfits||[];const o={id,itemId,cat:'Ropa',name:'',size:'',note:'',img};S.outfits.push(o);persist(o);ui.open['og:'+oGroup(i)]=true;ui.open['os:'+itemId]=true;if(ui.tab=='outfits')outfits();oSheet(o)}catch(e){toast('No se pudo subir la foto. ¿Hay conexión?')}};
  inp.click()}
 function oSheet(o,cat){const nw=!o;o=o?{...o}:{id:'o'+Date.now().toString(36),cat:cat||'Pijamas',name:'',size:'',note:'',img:''};
  const cs=[...new Set([...OCATS,...live(S.outfits||[]).map(x=>x.cat).filter(Boolean)])];
