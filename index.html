@@ -202,7 +202,7 @@ button.wlink{width:100%;cursor:pointer;font-family:inherit}
 .ot b{font-size:13px}.oh small{white-space:nowrap}
 @media(min-width:700px){.ogrid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1024px){.ogrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}}
 .ogrp .oh{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
-.ogrp.closed .ogrid{display:none}.ogrp.closed .chev{transform:rotate(-90deg)}.oh .chev{color:var(--mu);transition:.2s;margin-left:4px}
+.ogrp.closed .ogrid,.ogrp.closed .ogsubs{display:none}.ogrp.closed .chev{transform:rotate(-90deg)}.oh .chev{color:var(--mu);transition:.2s;margin-left:4px}
 .oh .odc{font-style:normal;font-size:12px;font-weight:800;color:var(--mu);white-space:nowrap}
 .oh .oplus{margin-left:auto}.oh small{margin-left:auto}.oh .oplus+.chev,.oh small+.chev{margin-left:6px}
 .oh .oplus~small{margin-left:0}
@@ -211,6 +211,10 @@ button.wlink{width:100%;cursor:pointer;font-family:inherit}
 .odn.noche{background:#1B2A55}
 .dnsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dnsel button{padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:inherit;font-weight:800;cursor:pointer}
 .dnsel button.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.ogsubs{padding:0 2px}
+.osub{margin:4px 0 14px;padding-left:10px;border-left:3px solid var(--line)}
+.osh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:800;font-size:14px}.osh small{margin-left:auto;color:var(--mu);font-weight:800;font-size:12px;background:var(--card2);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.oed{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px;cursor:pointer}
 .secth{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.secth .sect{margin:0}.secth .btn{padding:9px 14px}
 .sect b{color:var(--tx);margin-left:6px;letter-spacing:.5px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -524,16 +528,21 @@ function linkSheet(o){const L=getUrls(o);const d=document.createElement('div');d
  <div class="acts"><button class="btn ghost" data-a="closehelp">Cerrar</button></div></div>`;document.body.appendChild(d)}
 /* ---------- outfits ---------- */
 const OCATS=['Pijamas','Bodies','Conjuntos','Vestidos','Abrigo','Accesorios'];
-const OEMO={'Pijamas':'🌙','Bodies':'👶','Conjuntos':'👕','Vestidos':'👗','Abrigo':'🧥','Accesorios':'🎀'};
+const OEMO={'Pijamas':'🌙','Bodies':'👶','Conjuntos':'👕','Vestidos':'👗','Abrigo':'🧥','Accesorios':'🎀','Chaquetas':'🧥','Calcetines':'🧦','Gorros':'🧢','Muselinas':'🧣','Pantalones':'👖'};
 function outfits(){const O=live(S.outfits=S.outfits||[]);
  const R=live(S.items).filter(i=>i.cat=='Ropa'&&i.status=='Comprado').sort((a,b)=>a.name.localeCompare(b.name,'es'));
  const card=(o,k)=>`<div class="oc" data-a="oedit" data-v="${o.id}"><div class="oimg">${imgUrl(o.img)?`<img src="${esc(imgUrl(o.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>👚</span><button class="odn ${o.dn||'none'}" data-a="odn" data-v="${o.id}" title="Día o noche">${o.dn=='noche'?'🌙':o.dn=='dia'?'☀️':'☀️<i>/</i>🌙'}</button></div>
  <div class="ot"><b>${esc(o.name||(o.itemId?'Prenda '+(k+1):'Sin nombre'))}</b>${o.size||o.note?`<small>${esc([o.size,o.note].filter(Boolean).join(' · '))}</small>`:''}</div></div>`;
  const slot=(id,n,extra)=>`<div class="oc oslot ${extra?'extra':''}" data-a="oshot" data-v="${id}"><div class="oimg"><span>📷</span><em>${extra?'Otra foto':'Foto'}</em></div><div class="ot"><b>${extra?'+ Otra':'Prenda '+n}</b><small>Cámara o galería</small></div></div>`;
- const linked=R.map(i=>{const ph=O.filter(o=>o.itemId==i.id),tot=Math.max(+i.qty||1,ph.length),miss=tot-ph.length;
-  const key='o:'+i.id,op=!!ui.open[key],nd=ph.filter(o=>o.dn=='dia').length,nn=ph.filter(o=>o.dn=='noche').length;
-  return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${key}"><span class="ohn">${esc(i.name)}</span>${nd?`<i class="odc">☀️${nd}</i>`:''}${nn?`<i class="odc">🌙${nn}</i>`:''}<small>${ph.length}/${tot}</small><span class="chev">▾</span></div>
-  <div class="ogrid">${op?ph.map(card).join(''):''}${op?Array.from({length:miss},(_,k)=>slot(i.id,ph.length+k+1)).join('')+(miss?'':slot(i.id,0,true)):''}</div></div>`}).join('');
+ const byG={};R.forEach(i=>{const g=oGroup(i);(byG[g]=byG[g]||[]).push(i)});
+ const linked=Object.keys(byG).sort((a,b)=>a.localeCompare(b,'es')).map(g=>{const its=byG[g],key='og:'+g,op=!!ui.open[key];
+  const allPh=O.filter(o=>its.some(i=>i.id==o.itemId)),tot=its.reduce((s,i)=>s+Math.max(+i.qty||1,O.filter(o=>o.itemId==i.id).length),0);
+  const nd=allPh.filter(o=>o.dn=='dia').length,nn=allPh.filter(o=>o.dn=='noche').length;
+  const subs=op?its.map(i=>{const ph=O.filter(o=>o.itemId==i.id),t2=Math.max(+i.qty||1,ph.length),miss=t2-ph.length;
+   return `<div class="osub"><div class="osh"><span class="ohn">${esc(i.name)}</span><small>${ph.length}/${t2}</small><button class="oed" data-a="oitem" data-v="${i.id}" title="Editar">✎</button></div>
+   <div class="ogrid">${ph.map(card).join('')}${Array.from({length:miss},(_,k)=>slot(i.id,ph.length+k+1)).join('')}${miss?'':slot(i.id,0,true)}</div></div>`}).join(''):'';
+  return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${esc(key)}"><span class="ohn">${OEMO[g]||'👕'} ${esc(g)}</span>${its.length>1?`<i class="odc">${its.length} tipos</i>`:''}${nd?`<i class="odc">☀️${nd}</i>`:''}${nn?`<i class="odc">🌙${nn}</i>`:''}<small>${allPh.length}/${tot}</small><span class="chev">▾</span></div>
+  <div class="ogsubs">${subs}</div></div>`}).join('');
  const M=O.filter(o=>!o.itemId||!R.some(i=>i.id==o.itemId)),m={};M.forEach(o=>(m[o.cat||'Otros']=m[o.cat||'Otros']||[]).push(o));
  const order=[...OCATS.filter(c=>m[c]),...Object.keys(m).filter(c=>!OCATS.includes(c)).sort((a,b)=>a.localeCompare(b,'es'))];
  const done=O.filter(o=>o.img).length;
@@ -541,9 +550,20 @@ function outfits(){const O=live(S.outfits=S.outfits||[]);
  ${R.length?`<div class="note" style="margin:-4px 2px 14px">Sale sola la ropa que tenéis en Compras → Ropa. Toca 📷 para hacer la foto o elegirla de la galería.</div>${linked}`:'<div class="empty">Cuando marquéis ropa como comprada en Compras → Ropa, aparecerá aquí para hacerle foto 📸</div>'}
  ${order.length?`<div class="sect" style="margin:22px 2px 12px">✨ Otras prendas</div>`+order.map(c=>{const key='oc:'+c,op=!!ui.open[key];return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${esc(key)}"><span>${OEMO[c]||'✨'} ${esc(c)}</span><small>${m[c].length}</small><button class="oplus" data-a="oadd" data-v="${esc(c)}">+</button><span class="chev">▾</span></div>
  <div class="ogrid">${op?m[c].map(card).join(''):''}</div></div>`}).join(''):''}`}
+function oGroup(i){if(i.ogroup)return i.ogroup;const w=(i.name||'').trim().split(/[\s/(,]+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const M={body:'Bodies',bodies:'Bodies',pijama:'Pijamas',pijamas:'Pijamas',conjunto:'Conjuntos',conjuntos:'Conjuntos',chaquetita:'Chaquetas',chaqueta:'Chaquetas',chaquetas:'Chaquetas',sudadera:'Chaquetas',calcetines:'Calcetines',calcetin:'Calcetines',peucos:'Calcetines',gorrito:'Gorros',gorro:'Gorros',muselina:'Muselinas',muselinas:'Muselinas',pantaloncitos:'Pantalones',pantalon:'Pantalones',ranita:'Pantalones',ranitas:'Pantalones',manoplas:'Accesorios',baberos:'Accesorios',vestido:'Vestidos'};
+ return M[w]||(w?w.charAt(0).toUpperCase()+w.slice(1):'Otros')}
+function oItemSheet(id){const i=S.items.find(x=>x.id==id);if(!i)return;const gs=[...new Set([...live(S.items).filter(x=>x.cat=='Ropa').map(oGroup),'Bodies','Pijamas','Conjuntos','Chaquetas','Calcetines','Gorros','Muselinas','Pantalones','Accesorios','Vestidos'])].sort((a,b)=>a.localeCompare(b,'es'));
+ const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>✎ Editar prenda</h3><div class="note">Cambia el nombre, cuántas tenéis o en qué grupo sale. Se cambia también en Compras.</div>
+ <label>Nombre</label><input id="in" value="${esc(i.name)}">
+ <div class="row2"><div><label>Grupo</label><input id="ig" list="igl" value="${esc(oGroup(i))}"><datalist id="igl">${gs.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div><div><label>Cantidad</label><input id="iq" type="number" min="1" inputmode="numeric" value="${+i.qty||1}"></div></div>
+ <div class="acts"><button class="btn ghost" data-a="closehelp">Cancelar</button><button class="btn" id="iok">Guardar</button></div></div>`;document.body.appendChild(d);
+ d.querySelector('#iok').onclick=()=>{const n=d.querySelector('#in').value.trim(),g=d.querySelector('#ig').value.trim(),q=Math.max(1,+d.querySelector('#iq').value||1);if(!n)return;
+  i.name=n;i.qty=q;const auto=(()=>{const t={...i};delete t.ogroup;return oGroup(t)})();if(g&&g!=auto)i.ogroup=g;else delete i.ogroup;
+  live(S.outfits||[]).filter(o=>o.itemId==i.id).forEach(o=>{});persist(i);ui.open['og:'+oGroup(i)]=true;d.remove();outfits()}}
 function oShot(itemId){const i=S.items.find(x=>x.id==itemId);if(!i)return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;toast('Subiendo foto…');try{const shot=await shrink(f),id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),img=await uploadPhoto(id,shot);
-  S.outfits=S.outfits||[];const o={id,itemId,cat:'Ropa',name:'',size:'',note:'',img};S.outfits.push(o);persist(o);ui.open['o:'+itemId]=true;if(ui.tab=='outfits')outfits();oSheet(o)}catch(e){toast('No se pudo subir la foto. ¿Hay conexión?')}};
+  S.outfits=S.outfits||[];const o={id,itemId,cat:'Ropa',name:'',size:'',note:'',img};S.outfits.push(o);persist(o);ui.open['og:'+oGroup(i)]=true;if(ui.tab=='outfits')outfits();oSheet(o)}catch(e){toast('No se pudo subir la foto. ¿Hay conexión?')}};
  inp.click()}
 function oSheet(o,cat){const nw=!o;o=o?{...o}:{id:'o'+Date.now().toString(36),cat:cat||'Pijamas',name:'',size:'',note:'',img:''};
  const cs=[...new Set([...OCATS,...live(S.outfits||[]).map(x=>x.cat).filter(Boolean)])];
@@ -697,6 +717,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='share')share();
  else if(a=='oadd')oSheet(null,v);
  else if(a=='oshot')oShot(v);
+ else if(a=='oitem'){e.stopPropagation();oItemSheet(v)}
  else if(a=='ogrp'){if(e.target.closest('.oplus'))return;ui.open[v]=!ui.open[v];outfits()}
  else if(a=='odn'){e.stopPropagation();const o=S.outfits.find(x=>x.id==v);o.dn=o.dn=='dia'?'noche':'dia';persist(o);outfits()}
  else if(a=='oedit')oSheet(live(S.outfits).find(x=>x.id==v));
