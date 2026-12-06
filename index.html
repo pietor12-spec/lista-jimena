@@ -542,7 +542,7 @@ function outfits(){const O=live(S.outfits=S.outfits||[]),F=ui.odn||'',mt=o=>!F||
  const linked=Object.keys(byG).sort((a,b)=>a.localeCompare(b,'es')).map(g=>{const its=byG[g],key='og:'+g,op=F?true:!!ui.open[key];
   const allPh=O.filter(o=>its.some(i=>i.id==o.itemId)),tot0=its.reduce((s,i)=>s+Math.max(+i.qty||1,O.filter(o=>o.itemId==i.id).length),0);
   const nd=allPh.filter(o=>o.dn=='dia').length,nn=allPh.filter(o=>o.dn=='noche').length;
-  const fw=i=>(i.name||'').trim().split(/[\s/(,]+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/s$/,''),fc={};its.forEach(i=>fc[fw(i)]=(fc[fw(i)]||0)+1);
+  const fw=i=>(i.olabel||i.name||'').trim().split(/[\s/(,]+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/s$/,''),fc={};its.forEach(i=>fc[fw(i)]=(fc[fw(i)]||0)+1);
   const nest=f=>fc[f]>1&&fc[f]<its.length;
   const tot=its.reduce((s,i)=>s+(nest(fw(i))?O.filter(o=>o.itemId==i.id).length:Math.max(+i.qty||1,O.filter(o=>o.itemId==i.id).length)),0)+[...new Set(its.filter(i=>nest(fw(i))).map(fw))].filter(f=>!O.some(o=>its.some(i=>fw(i)==f&&i.id==o.itemId))).length;
   const sub=(i,short)=>{const ph=O.filter(o=>o.itemId==i.id&&mt(o)),t2=Math.max(+i.qty||1,O.filter(o=>o.itemId==i.id).length),miss=F?0:t2-ph.length;
@@ -552,7 +552,7 @@ function outfits(){const O=live(S.outfits=S.outfits||[]),F=ui.odn||'',mt=o=>!F||
   const seen={},subs=op?its.map(i=>{const f=fw(i);if(!nest(f))return sub(i,false);if(seen[f])return '';seen[f]=1;
    const fi=its.filter(x=>fw(x)==f),sk='os:'+g+':'+f,so=F?true:!!ui.open[sk],fn=i.name.trim().split(/[\s/(,]+/)[0],ids=fi.map(x=>x.id);
    const ph=O.filter(o=>ids.includes(o.itemId)&&mt(o)),t2=Math.max(1,O.filter(o=>ids.includes(o.itemId)).length),miss=F?0:t2-ph.length;
-   return `<div class="osub ${so?'':'closed'}"><div class="osh" data-a="ogrp" data-v="${esc(sk)}"><span class="ohn">${esc(fn.charAt(0).toUpperCase()+fn.slice(1))}</span><small>${ph.length}/${t2}</small><span class="chev">▾</span></div>
+   return `<div class="osub ${so?'':'closed'}"><div class="osh" data-a="ogrp" data-v="${esc(sk)}"><span class="ohn">${esc(fi[0].olabel||fn.charAt(0).toUpperCase()+fn.slice(1))}</span><small>${ph.length}/${t2}</small><button class="oed" data-a="ofam" data-v="${esc(ids.join(','))}" title="Editar">✎</button><span class="chev">▾</span></div>
    <div class="ogrid">${so?ph.map(card).join('')+Array.from({length:miss},(_,k)=>slot(fi[0].id,ph.length+k+1)).join(''):''}</div></div>`}).join(''):'';
   return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${esc(key)}"><span class="ohn">${OEMO[g]||'👕'} ${esc(g)}</span>${(()=>{const n=new Set(its.map(x=>nest(fw(x))?'f:'+fw(x):x.id)).size;return n>1?`<i class="odc">${n} tipos</i>`:''})()}${nd?`<i class="odc">☀️${nd}</i>`:''}${nn?`<i class="odc">🌙${nn}</i>`:''}<small>${allPh.length}/${tot}</small><button class="oed" data-a="ogren" data-v="${esc(g)}" title="Cambiar nombre">✎</button><span class="chev">▾</span></div>
   <div class="ogsubs">${subs}</div></div>`}).join('');
@@ -573,6 +573,14 @@ function oGroupSheet(g){const d=document.createElement('div');d.className='ov';d
   live(S.items).filter(i=>i.cat=='Ropa'&&oGroup(i)==g).forEach(i=>{i.ogroup=n;persist(i)});
   live(S.outfits||[]).filter(o=>(!o.itemId||!S.items.some(i=>i.id==o.itemId&&i.cat=='Ropa'))&&oRen(o.cat||'Otros')==g).forEach(o=>{o.cat=n;persist(o)});
   if(ui.open['og:'+g])ui.open['og:'+n]=true;if(ui.open['oc:'+g])ui.open['oc:'+n]=true;d.remove();outfits()}}
+function oFamSheet(ids){const fi=ids.split(',').map(id=>S.items.find(x=>x.id==id)).filter(Boolean);if(!fi.length)return;const g0=oGroup(fi[0]),lb=fi[0].olabel||(()=>{const w=fi[0].name.trim().split(/[\s/(,]+/)[0];return w.charAt(0).toUpperCase()+w.slice(1)})();
+ const gs=[...new Set([...live(S.items).filter(x=>x.cat=='Ropa').map(oGroup),'Accesorios','Bodies','Pijamas'])].sort((a,b)=>a.localeCompare(b,'es'));
+ const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>✎ Editar ${esc(lb)}</h3><div class="note">Junta ${fi.length} líneas de Compras: ${fi.map(x=>esc(x.name)).join(' · ')}. Las cantidades se cambian en Compras.</div>
+ <div class="row2"><div><label>Nombre</label><input id="fn" value="${esc(lb)}"></div><div><label>Grupo</label><input id="fg" list="fgl" value="${esc(g0)}"><datalist id="fgl">${gs.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div></div>
+ <div class="acts"><button class="btn ghost" data-a="closehelp">Cancelar</button><button class="btn" id="fok">Guardar</button></div></div>`;document.body.appendChild(d);
+ d.querySelector('#fok').onclick=()=>{const n=d.querySelector('#fn').value.trim(),g=d.querySelector('#fg').value.trim();if(!n)return;
+  fi.forEach(i=>{i.olabel=n;const auto=(()=>{const t={...i};delete t.ogroup;return oGroup(t)})();if(g&&g!=auto)i.ogroup=g;else delete i.ogroup;persist(i)});
+  const ng=oGroup(fi[0]);ui.open['og:'+ng]=true;d.remove();outfits()}}
 function oItemSheet(id){const i=S.items.find(x=>x.id==id);if(!i)return;const gs=[...new Set([...live(S.items).filter(x=>x.cat=='Ropa').map(oGroup),'Bodies','Pijamas','Conjuntos de día','Sacos','Chaquetas','Muselinas','Pantalones','Accesorios','Vestidos'])].sort((a,b)=>a.localeCompare(b,'es'));
  const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>✎ Editar prenda</h3><div class="note">Cambia el nombre, cuántas tenéis o en qué grupo sale. Se cambia también en Compras.</div>
  <label>Nombre</label><input id="in" value="${esc(i.name)}">
@@ -740,6 +748,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='oshot')oShot(v);
  else if(a=='oitem'){e.stopPropagation();oItemSheet(v)}
  else if(a=='ogrp'){if(e.target.closest('.oplus'))return;ui.open[v]=!ui.open[v];outfits()}
+ else if(a=='ofam'){e.stopPropagation();oFamSheet(v)}
  else if(a=='ogren'){e.stopPropagation();oGroupSheet(v)}
  else if(a=='odf'){ui.odn=v&&ui.odn!=v?v:'';outfits()}
  else if(a=='odn'){e.stopPropagation();const o=S.outfits.find(x=>x.id==v);o.dn=o.dn=='dia'?'noche':'dia';persist(o);outfits()}
