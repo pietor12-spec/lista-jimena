@@ -532,7 +532,7 @@ function linkSheet(o){const L=getUrls(o);const d=document.createElement('div');d
 /* ---------- outfits ---------- */
 const OCATS=['Pijamas','Bodies','Conjuntos de día','Vestidos','Sacos','Abrigo','Accesorios'];
 const OREN={'Conjuntos':'Conjuntos de día','Saco':'Sacos'},oRen=g=>OREN[g]||g;
-const OEMO={'Pijamas':'🌙','Bodies':'👶','Conjuntos':'👕','Conjuntos de día':'☀️','Sacos':'🛌','Leotardos':'🧦','Faldón':'👗','Vestidos':'👗','Abrigo':'🧥','Accesorios':'🎀','Chaquetas':'🧥','Calcetines':'🧦','Gorros':'🧢','Muselinas':'🧣','Pantalones':'👖'};
+const OEMO={'Pijamas':'🌙','Bodies':'👶','Conjuntos':'👕','Conjuntos de día':'☀️','Sacos':'🛌','Sacos de dormir':'🛌','Leotardos':'🧦','Faldón':'👗','Vestidos':'👗','Abrigo':'🧥','Accesorios':'🎀','Chaquetas':'🧥','Calcetines':'🧦','Gorros':'🧢','Muselinas':'🧣','Pantalones':'👖'};
 function outfits(){const O=live(S.outfits=S.outfits||[]),F=ui.odn||'',mt=o=>!F||o.dn==F;
  const R=live(S.items).filter(i=>i.cat=='Ropa'&&i.status=='Comprado').sort((a,b)=>a.name.localeCompare(b.name,'es'));
  const card=(o,k)=>`<div class="oc" data-a="oedit" data-v="${o.id}"><div class="oimg">${imgUrl(o.img)?`<img src="${esc(imgUrl(o.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>👚</span><button class="odn ${o.dn||'none'}" data-a="odn" data-v="${o.id}" title="Día o noche">${o.dn=='noche'?'🌙':o.dn=='dia'?'☀️':'☀️<i>/</i>🌙'}</button></div>
