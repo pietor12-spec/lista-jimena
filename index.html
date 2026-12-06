@@ -184,6 +184,16 @@ button.wlink{width:100%;cursor:pointer;font-family:inherit}
 .lsel a span{flex:1;min-width:0;font-weight:900;font-size:15px}.lsel a small{display:block;font-weight:600;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lsel a em{font-style:normal;font-weight:900;color:var(--cy)}
 .fruit{cursor:pointer}.fruit:active .fe{transform:scale(.92)}
 .fpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.fpick button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:22px;cursor:pointer}
+.ogrp{margin-bottom:18px}
+.oh{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-weight:900;font-size:16px}.oh small{color:var(--mu);font-weight:800;font-size:13px;background:var(--card2);border-radius:99px;padding:2px 9px}
+.oplus{margin-left:auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:18px;font-weight:900;cursor:pointer}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.ogrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1024px){.ogrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;min-width:0;transition:transform .15s}.oc:active{transform:scale(.97)}
+.oimg{position:relative;aspect-ratio:3/4;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.oimg img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}.oimg span{position:absolute;font-size:42px;opacity:.35}
+.ot{padding:9px 11px 11px}.ot b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ot small{display:block;font-size:12px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ophoto{width:100%;max-width:220px;aspect-ratio:3/4;margin:12px auto 0;border-radius:16px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}.ophoto img{width:100%;height:100%;object-fit:cover;background:#fff}.ophoto span{font-size:40px;opacity:.6}
 .secth{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.secth .sect{margin:0}.secth .btn{padding:9px 14px}
 .sect b{color:var(--tx);margin-left:6px;letter-spacing:.5px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -352,7 +362,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ---------- sincronización ---------- */
 function mergeList(r=[],l=[]){const m=new Map(r.map(x=>[x.id,x]));l.forEach(x=>{const y=m.get(x.id);if(!y||(x.u||0)>(y.u||0))m.set(x.id,x)});return [...m.values()]}
-function merge(r,l){if(!l)return r;return {v:1,due:(l.dueU||0)>(r.dueU||0)?l.due:r.due,dueU:Math.max(l.dueU||0,r.dueU||0),items:mergeList(r.items,l.items),bag:mergeList(r.bag,l.bag),wish:mergeList(r.wish,l.wish),fruits:(()=>{const a=r.fruits||{},b=l.fruits||{},o={...a};for(const k in b)if(!a[k]||(b[k].u||0)>(a[k].u||0))o[k]=b[k];return o})()}}
+function merge(r,l){if(!l)return r;return {v:1,due:(l.dueU||0)>(r.dueU||0)?l.due:r.due,dueU:Math.max(l.dueU||0,r.dueU||0),items:mergeList(r.items,l.items),bag:mergeList(r.bag,l.bag),wish:mergeList(r.wish,l.wish),outfits:mergeList(r.outfits,l.outfits),fruits:(()=>{const a=r.fruits||{},b=l.fruits||{},o={...a};for(const k in b)if(!a[k]||(b[k].u||0)>(a[k].u||0))o[k]=b[k];return o})()}}
 const dataPath=`/repos/${OWNER}/${DATA_REPO}/contents/data.json`;
 async function pull(){const r=await gh(dataPath+'?t='+Date.now());if(r.status==404){sha=null;return null}if(!r.ok)throw r.status;const j=await r.json();sha=j.sha;return JSON.parse(b64d(j.content))}
 function saveLocal(){LS.set(K.data,JSON.stringify(S));LS.set(K.pend,pending?'1':'0')}
@@ -495,6 +505,37 @@ function linkBtn(o,kind,cls){const L=getUrls(o);if(!L.length)return '';if(L.leng
 function linkSheet(o){const L=getUrls(o);const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>🔗 ${esc(o.name)}</h3><div class="note">Elige en qué tienda quieres verlo</div>
  <div class="lsel">${L.map((u,k)=>`<a href="${esc(u)}" target="_blank" rel="noopener" data-a="none"><b>${k+1}</b><span>${esc(hostName(u))}<small>${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))}</small></span><em>↗</em></a>`).join('')}</div>
  <div class="acts"><button class="btn ghost" data-a="closehelp">Cerrar</button></div></div>`;document.body.appendChild(d)}
+/* ---------- outfits ---------- */
+const OCATS=['Pijamas','Bodies','Conjuntos','Vestidos','Abrigo','Accesorios'];
+const OEMO={'Pijamas':'🌙','Bodies':'👶','Conjuntos':'👕','Vestidos':'👗','Abrigo':'🧥','Accesorios':'🎀'};
+function outfits(){const O=live(S.outfits=S.outfits||[]);
+ const m={};O.forEach(o=>(m[o.cat||'Otros']=m[o.cat||'Otros']||[]).push(o));
+ const order=[...OCATS.filter(c=>m[c]),...Object.keys(m).filter(c=>!OCATS.includes(c)).sort((a,b)=>a.localeCompare(b,'es'))];
+ $('#body').innerHTML=`<div class="secth"><div class="sect">👗 Outfits <b>${O.length}</b></div><button class="btn" data-a="oadd">+ Añadir</button></div>
+ ${O.length?order.map(c=>`<div class="ogrp"><div class="oh"><span>${OEMO[c]||'✨'} ${esc(c)}</span><small>${m[c].length}</small><button class="oplus" data-a="oadd" data-v="${esc(c)}">+</button></div>
+ <div class="ogrid">${m[c].sort((a,b)=>(a.name||'').localeCompare(b.name||'','es')).map(o=>`<div class="oc" data-a="oedit" data-v="${o.id}"><div class="oimg">${imgUrl(o.img)?`<img src="${esc(imgUrl(o.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${OEMO[c]||'👚'}</span></div>
+ <div class="ot"><b>${esc(o.name||'Sin nombre')}</b>${o.size||o.note?`<small>${esc([o.size,o.note].filter(Boolean).join(' · '))}</small>`:''}</div></div>`).join('')}</div></div>`).join('')
+ :`<div class="empty">Aún no hay ninguna prenda.<br>Pulsa <b>+ Añadir</b> y haz una foto a cada pijama, body o conjunto 📸</div>`}`}
+function oSheet(o,cat){const nw=!o;o=o?{...o}:{id:'o'+Date.now().toString(36),cat:cat||'Pijamas',name:'',size:'',note:'',img:''};
+ const cs=[...new Set([...OCATS,...live(S.outfits||[]).map(x=>x.cat).filter(Boolean)])];
+ const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>👗 ${nw?'Nueva prenda':'Editar prenda'}</h3>
+ <div class="ophoto" id="oprev">${o.img?`<img src="${esc(imgUrl(o.img))}" alt="">`:'<span>📷</span>'}</div>
+ <div class="row2" style="margin-top:10px"><label class="btn ghost phpick" style="margin:0!important">📷 Hacer / elegir foto<input id="of" type="file" accept="image/*" hidden></label><input id="oi" type="url" inputmode="url" placeholder="…o enlace de imagen" value="${esc(/^https?:/.test(o.img||'')?o.img:'')}"></div>
+ <label>Tipo</label><input id="oc" list="ocl" value="${esc(o.cat||'')}"><datalist id="ocl">${cs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <div class="row2"><div><label>Nombre</label><input id="on" value="${esc(o.name||'')}" placeholder="Ej. Pijama rosa estrellas"></div><div><label>Talla</label><input id="os" value="${esc(o.size||'')}" placeholder="0-1 m"></div></div>
+ <label>Nota</label><input id="oo" value="${esc(o.note||'')}" placeholder="Ej. regalo de la abuela, para la salida del hospital">
+ <div class="acts">${nw?'<button class="btn ghost" data-a="closehelp">Cancelar</button>':'<button class="btn danger" id="odel">Borrar</button>'}<button class="btn" id="ook">Guardar</button></div></div>`;document.body.appendChild(d);
+ const g=s=>d.querySelector(s).value.trim(),prev=d.querySelector('#oprev');let shot=null;
+ d.querySelector('#of').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{shot=await shrink(f);prev.innerHTML=`<img src="${shot}" alt="">`;d.querySelector('#oi').value=''}catch(x){toast('No pude leer esa foto')}};
+ d.querySelector('#oi').oninput=e=>{const u=safeUrl(e.target.value);shot=null;prev.innerHTML=u?`<img src="${esc(u)}" alt="">`:'<span>📷</span>'};
+ d.querySelector('#ook').onclick=async()=>{const ok=d.querySelector('#ook');
+  if(shot){ok.disabled=true;ok.textContent='Subiendo foto…';try{o.img=await uploadPhoto(o.id,shot)}catch(x){ok.disabled=false;ok.textContent='Guardar';toast('No se pudo subir la foto. ¿Hay conexión?');return}}
+  else if(g('#oi'))o.img=safeUrl(g('#oi'))||o.img||'';
+  if(!o.img&&!g('#on')){toast('Pon al menos una foto o un nombre');return}
+  Object.assign(o,{cat:g('#oc')||'Otros',name:g('#on'),size:g('#os'),note:g('#oo')});
+  const k=S.outfits.findIndex(x=>x.id==o.id);if(k<0)S.outfits.push(o);else S.outfits[k]=o;persist(o);d.remove();outfits()};
+ const del=d.querySelector('#odel');if(del)del.onclick=()=>{if(del.dataset.c!='1'){del.dataset.c='1';del.textContent='¿Seguro?';return}const x=S.outfits.find(x=>x.id==o.id);x.del=true;persist(x);d.remove();outfits()}}
+
 function heroHtml(st,pct,due,days,ga,gw,gd){return `<div class="hero"><div class="h2">
   <div class="preg" data-a="editpreg" title="Editar semanas">
    <span class="lbl">🤰 Embarazo <em>✎</em></span>
@@ -511,11 +552,11 @@ function render(){if(view!='app'||!S)return;deferRender=false;keepUi();const st=
  ${installBtn()}${desk()&&!standalone()&&fsOk()?'<button class="ib" data-a="fs" title="Pantalla completa">⛶</button>':''}<button class="ib" data-a="theme" title="Modo claro / oscuro">${ui.light?'🌙':'☀️'}</button><button class="ib" data-a="menu" title="Ajustes">⚙︎</button></div>
  ${ui.tab=='resumen'?heroHtml(st,pct,due,days,ga,gw,gd):''}
  <nav class="tabs ${ui.drawer?'open':''}"><div class="brand"><img src="logo-j.svg" alt=""><div>Lista de<br><span>Jimena</span></div></div>
- ${[['resumen','🏠','Resumen'],['compras','🛒','Compras'],['mochila','🎒','Mochila'],['wish','🎁','Wishlist'],['analisis','📈','Análisis']].map(([k,i,l])=>`<button class="tb ${ui.tab==k?'on':''}" data-a="tab" data-v="${k}"><em>${i}</em>${l}</button>`).join('')}
+ ${[['resumen','🏠','Resumen'],['compras','🛒','Compras'],['mochila','🎒','Mochila'],['outfits','👗','Outfits'],['wish','🎁','Wishlist'],['analisis','📈','Análisis']].map(([k,i,l])=>`<button class="tb ${ui.tab==k?'on':''}" data-a="tab" data-v="${k}"><em>${i}</em>${l}</button>`).join('')}
  <div class="foot"><div id="st2"></div><button class="btn ghost" data-a="share">🔗 Compartir</button><button class="btn ghost" data-a="lock">🔒 Bloquear este equipo</button></div></nav>
  <div class="scrim ${ui.drawer?'open':''}" data-a="drawer"></div>
  <div id="body"></div>${ui.sheet?sheetHtml():''}${ui.menu?menuHtml():''}`;
- ({resumen,compras,mochila,wish,analisis})[ui.tab]();setSt(stS);}
+ ({resumen,compras,mochila,outfits,wish,analisis})[ui.tab]();setSt(stS);}
 
 function compras(){const st=stats(),f=ui.filter;
  $('#body').innerHTML=`<div class="secth"><div class="sect">🛒 Compras <b>${st.by.Comprado.n}/${st.n}</b></div></div><div class="fbar"><div class="srch" style="flex:1 1 auto;max-width:520px;margin-left:0"><input id="q" placeholder="🔍 Buscar${desk()?' ( / )':''}" value="${esc(ui.q)}"><button class="btn" data-a="new">+ Añadir</button></div></div>
@@ -622,6 +663,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='drawer'){ui.drawer=!ui.drawer;$('nav.tabs').classList.toggle('open',ui.drawer);$('.scrim').classList.toggle('open',ui.drawer)}
  else if(a=='fs'){const d=document,E=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else (E.requestFullscreen||E.webkitRequestFullscreen).call(E)}catch(x){toast('Este navegador no deja pantalla completa')}if(ui.menu){ui.menu=false;render()}}
  else if(a=='share')share();
+ else if(a=='oadd')oSheet(null,v);
+ else if(a=='oedit')oSheet(live(S.outfits).find(x=>x.id==v));
  else if(a=='editfruit')fruitSheet(+v);
  else if(a=='links'){e.stopPropagation();const [k,id]=v.split(':');const o=(k=='w'?S.wish:S.items).find(x=>x.id==id);if(o)linkSheet(o)}
  else if(a=='qm'||a=='qp'){e.stopPropagation();const i=it();bumpQty(i,a=='qp'?1:-1);const sc=scrollY;render();scrollTo(0,sc)}
