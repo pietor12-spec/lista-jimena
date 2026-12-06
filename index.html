@@ -540,7 +540,7 @@ function outfits(){const O=live(S.outfits=S.outfits||[]);
   const nd=allPh.filter(o=>o.dn=='dia').length,nn=allPh.filter(o=>o.dn=='noche').length;
   const subs=op?its.map(i=>{const ph=O.filter(o=>o.itemId==i.id),t2=Math.max(+i.qty||1,ph.length),miss=t2-ph.length;
    return `<div class="osub"><div class="osh"><span class="ohn">${esc(i.name)}</span><small>${ph.length}/${t2}</small><button class="oed" data-a="oitem" data-v="${i.id}" title="Editar">✎</button></div>
-   <div class="ogrid">${ph.map(card).join('')}${Array.from({length:miss},(_,k)=>slot(i.id,ph.length+k+1)).join('')}${miss?'':slot(i.id,0,true)}</div></div>`}).join(''):'';
+   <div class="ogrid">${ph.map(card).join('')}${Array.from({length:miss},(_,k)=>slot(i.id,ph.length+k+1)).join('')}</div></div>`}).join(''):'';
   return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${esc(key)}"><span class="ohn">${OEMO[g]||'👕'} ${esc(g)}</span>${its.length>1?`<i class="odc">${its.length} tipos</i>`:''}${nd?`<i class="odc">☀️${nd}</i>`:''}${nn?`<i class="odc">🌙${nn}</i>`:''}<small>${allPh.length}/${tot}</small><span class="chev">▾</span></div>
   <div class="ogsubs">${subs}</div></div>`}).join('');
  const M=O.filter(o=>!o.itemId||!R.some(i=>i.id==o.itemId)),m={};M.forEach(o=>(m[o.cat||'Otros']=m[o.cat||'Otros']||[]).push(o));
