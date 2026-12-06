@@ -201,6 +201,16 @@ button.wlink{width:100%;cursor:pointer;font-family:inherit}
 .oslot .oimg{aspect-ratio:1}.oslot .ot{padding:6px 8px 8px}.oslot .ot b{font-size:12px}.oslot .ot small{display:none}.oslot .oimg span{font-size:26px}.oslot .oimg em{font-size:11px}
 .ot b{font-size:13px}.oh small{white-space:nowrap}
 @media(min-width:700px){.ogrid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1024px){.ogrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}}
+.ogrp .oh{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.ogrp.closed .ogrid{display:none}.ogrp.closed .chev{transform:rotate(-90deg)}.oh .chev{color:var(--mu);transition:.2s;margin-left:4px}
+.oh .odc{font-style:normal;font-size:12px;font-weight:800;color:var(--mu);white-space:nowrap}
+.oh .oplus{margin-left:auto}.oh small{margin-left:auto}.oh .oplus+.chev,.oh small+.chev{margin-left:6px}
+.oh .oplus~small{margin-left:0}
+.odn{position:absolute;z-index:2;top:6px;left:6px;border:0;border-radius:99px;padding:4px 7px;font-size:14px;line-height:1;cursor:pointer;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.odn.none{opacity:.55;font-size:11px}.odn i{font-style:normal;opacity:.5;margin:0 1px}
+.odn.noche{background:#1B2A55}
+.dnsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dnsel button{padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:inherit;font-weight:800;cursor:pointer}
+.dnsel button.on{background:var(--rose);border-color:var(--rose);color:#fff}
 .secth{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.secth .sect{margin:0}.secth .btn{padding:9px 14px}
 .sect b{color:var(--tx);margin-left:6px;letter-spacing:.5px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -517,40 +527,44 @@ const OCATS=['Pijamas','Bodies','Conjuntos','Vestidos','Abrigo','Accesorios'];
 const OEMO={'Pijamas':'🌙','Bodies':'👶','Conjuntos':'👕','Vestidos':'👗','Abrigo':'🧥','Accesorios':'🎀'};
 function outfits(){const O=live(S.outfits=S.outfits||[]);
  const R=live(S.items).filter(i=>i.cat=='Ropa'&&i.status=='Comprado').sort((a,b)=>a.name.localeCompare(b.name,'es'));
- const card=o=>`<div class="oc" data-a="oedit" data-v="${o.id}"><div class="oimg">${imgUrl(o.img)?`<img src="${esc(imgUrl(o.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>👚</span></div>
- <div class="ot"><b>${esc(o.name||'Sin nombre')}</b>${o.size||o.note?`<small>${esc([o.size,o.note].filter(Boolean).join(' · '))}</small>`:''}</div></div>`;
+ const card=(o,k)=>`<div class="oc" data-a="oedit" data-v="${o.id}"><div class="oimg">${imgUrl(o.img)?`<img src="${esc(imgUrl(o.img))}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>👚</span><button class="odn ${o.dn||'none'}" data-a="odn" data-v="${o.id}" title="Día o noche">${o.dn=='noche'?'🌙':o.dn=='dia'?'☀️':'☀️<i>/</i>🌙'}</button></div>
+ <div class="ot"><b>${esc(o.name||(o.itemId?'Prenda '+(k+1):'Sin nombre'))}</b>${o.size||o.note?`<small>${esc([o.size,o.note].filter(Boolean).join(' · '))}</small>`:''}</div></div>`;
  const slot=(id,n,extra)=>`<div class="oc oslot ${extra?'extra':''}" data-a="oshot" data-v="${id}"><div class="oimg"><span>📷</span><em>${extra?'Otra foto':'Foto'}</em></div><div class="ot"><b>${extra?'+ Otra':'Prenda '+n}</b><small>Cámara o galería</small></div></div>`;
  const linked=R.map(i=>{const ph=O.filter(o=>o.itemId==i.id),tot=Math.max(+i.qty||1,ph.length),miss=tot-ph.length;
-  return `<div class="ogrp"><div class="oh"><span class="ohn">${esc(i.name)}</span><small>${ph.length}/${tot} con foto</small></div>
-  <div class="ogrid">${ph.map(card).join('')}${Array.from({length:miss},(_,k)=>slot(i.id,ph.length+k+1)).join('')}${miss?'':slot(i.id,0,true)}</div></div>`}).join('');
+  const key='o:'+i.id,op=!!ui.open[key],nd=ph.filter(o=>o.dn=='dia').length,nn=ph.filter(o=>o.dn=='noche').length;
+  return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${key}"><span class="ohn">${esc(i.name)}</span>${nd?`<i class="odc">☀️${nd}</i>`:''}${nn?`<i class="odc">🌙${nn}</i>`:''}<small>${ph.length}/${tot}</small><span class="chev">▾</span></div>
+  <div class="ogrid">${op?ph.map(card).join(''):''}${op?Array.from({length:miss},(_,k)=>slot(i.id,ph.length+k+1)).join('')+(miss?'':slot(i.id,0,true)):''}</div></div>`}).join('');
  const M=O.filter(o=>!o.itemId||!R.some(i=>i.id==o.itemId)),m={};M.forEach(o=>(m[o.cat||'Otros']=m[o.cat||'Otros']||[]).push(o));
  const order=[...OCATS.filter(c=>m[c]),...Object.keys(m).filter(c=>!OCATS.includes(c)).sort((a,b)=>a.localeCompare(b,'es'))];
  const done=O.filter(o=>o.img).length;
  $('#body').innerHTML=`<div class="secth"><div class="sect">👗 Outfits <b>${done}</b></div><button class="btn" data-a="oadd">+ Otra prenda</button></div>
  ${R.length?`<div class="note" style="margin:-4px 2px 14px">Sale sola la ropa que tenéis en Compras → Ropa. Toca 📷 para hacer la foto o elegirla de la galería.</div>${linked}`:'<div class="empty">Cuando marquéis ropa como comprada en Compras → Ropa, aparecerá aquí para hacerle foto 📸</div>'}
- ${order.length?`<div class="sect" style="margin:22px 2px 12px">✨ Otras prendas</div>`+order.map(c=>`<div class="ogrp"><div class="oh"><span>${OEMO[c]||'✨'} ${esc(c)}</span><small>${m[c].length}</small><button class="oplus" data-a="oadd" data-v="${esc(c)}">+</button></div>
- <div class="ogrid">${m[c].map(card).join('')}</div></div>`).join(''):''}`}
+ ${order.length?`<div class="sect" style="margin:22px 2px 12px">✨ Otras prendas</div>`+order.map(c=>{const key='oc:'+c,op=!!ui.open[key];return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${esc(key)}"><span>${OEMO[c]||'✨'} ${esc(c)}</span><small>${m[c].length}</small><button class="oplus" data-a="oadd" data-v="${esc(c)}">+</button><span class="chev">▾</span></div>
+ <div class="ogrid">${op?m[c].map(card).join(''):''}</div></div>`}).join(''):''}`}
 function oShot(itemId){const i=S.items.find(x=>x.id==itemId);if(!i)return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;toast('Subiendo foto…');try{const shot=await shrink(f),id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),img=await uploadPhoto(id,shot);
-  S.outfits=S.outfits||[];const o={id,itemId,cat:'Ropa',name:i.name,size:'',note:'',img};S.outfits.push(o);persist(o);if(ui.tab=='outfits')outfits();toast('Foto guardada 📸')}catch(e){toast('No se pudo subir la foto. ¿Hay conexión?')}};
+  S.outfits=S.outfits||[];const o={id,itemId,cat:'Ropa',name:'',size:'',note:'',img};S.outfits.push(o);persist(o);ui.open['o:'+itemId]=true;if(ui.tab=='outfits')outfits();oSheet(o)}catch(e){toast('No se pudo subir la foto. ¿Hay conexión?')}};
  inp.click()}
 function oSheet(o,cat){const nw=!o;o=o?{...o}:{id:'o'+Date.now().toString(36),cat:cat||'Pijamas',name:'',size:'',note:'',img:''};
  const cs=[...new Set([...OCATS,...live(S.outfits||[]).map(x=>x.cat).filter(Boolean)])];
  const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>👗 ${nw?'Nueva prenda':'Editar prenda'}</h3>
  <div class="ophoto" id="oprev">${o.img?`<img src="${esc(imgUrl(o.img))}" alt="">`:'<span>📷</span>'}</div>
  <div class="row2" style="margin-top:10px"><label class="btn ghost phpick" style="margin:0!important">📷 Hacer / elegir foto<input id="of" type="file" accept="image/*" hidden></label><input id="oi" type="url" inputmode="url" placeholder="…o enlace de imagen" value="${esc(/^https?:/.test(o.img||'')?o.img:'')}"></div>
- <label>Tipo</label><input id="oc" list="ocl" value="${esc(o.cat||'')}"><datalist id="ocl">${cs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
- <div class="row2"><div><label>Nombre</label><input id="on" value="${esc(o.name||'')}" placeholder="Ej. Pijama rosa estrellas"></div><div><label>Talla</label><input id="os" value="${esc(o.size||'')}" placeholder="0-1 m"></div></div>
+ <label>Día o noche</label><div class="dnsel"><button type="button" data-dn="dia" class="${o.dn=='dia'?'on':''}">☀️ Día</button><button type="button" data-dn="noche" class="${o.dn=='noche'?'on':''}">🌙 Noche</button></div>
+ <div style="${o.itemId?'display:none':''}"><label>Tipo</label><input id="oc" list="ocl" value="${esc(o.cat||'')}"><datalist id="ocl">${cs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+ <div class="row2"><div><label>Nombre</label><input id="on" value="${esc(o.name||'')}" placeholder="${o.itemId?'Ej. Body blanco con osito':'Ej. Pijama rosa estrellas'}"></div><div><label>Talla</label><input id="os" value="${esc(o.size||'')}" placeholder="0-1 m"></div></div>
  <label>Nota</label><input id="oo" value="${esc(o.note||'')}" placeholder="Ej. regalo de la abuela, para la salida del hospital">
  <div class="acts">${nw?'<button class="btn ghost" data-a="closehelp">Cancelar</button>':'<button class="btn danger" id="odel">Borrar</button>'}<button class="btn" id="ook">Guardar</button></div></div>`;document.body.appendChild(d);
- const g=s=>d.querySelector(s).value.trim(),prev=d.querySelector('#oprev');let shot=null;
+ const g=s=>d.querySelector(s).value.trim(),prev=d.querySelector('#oprev');let shot=null,dn=o.dn||'';
+ d.querySelectorAll('.dnsel button').forEach(b=>b.onclick=()=>{dn=dn==b.dataset.dn?'':b.dataset.dn;d.querySelectorAll('.dnsel button').forEach(x=>x.classList.toggle('on',x.dataset.dn==dn))});
+ if(o.itemId&&!o.name)setTimeout(()=>d.querySelector('#on').focus(),80);
  d.querySelector('#of').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{shot=await shrink(f);prev.innerHTML=`<img src="${shot}" alt="">`;d.querySelector('#oi').value=''}catch(x){toast('No pude leer esa foto')}};
  d.querySelector('#oi').oninput=e=>{const u=safeUrl(e.target.value);shot=null;prev.innerHTML=u?`<img src="${esc(u)}" alt="">`:'<span>📷</span>'};
  d.querySelector('#ook').onclick=async()=>{const ok=d.querySelector('#ook');
   if(shot){ok.disabled=true;ok.textContent='Subiendo foto…';try{o.img=await uploadPhoto(o.id,shot)}catch(x){ok.disabled=false;ok.textContent='Guardar';toast('No se pudo subir la foto. ¿Hay conexión?');return}}
   else if(g('#oi'))o.img=safeUrl(g('#oi'))||o.img||'';
-  if(!o.img&&!g('#on')){toast('Pon al menos una foto o un nombre');return}
-  Object.assign(o,{cat:g('#oc')||'Otros',name:g('#on'),size:g('#os'),note:g('#oo')});
+  if(!o.img&&!g('#on')&&!shot){toast('Pon al menos una foto o un nombre');return}
+  Object.assign(o,{cat:o.itemId?'Ropa':(g('#oc')||'Otros'),name:g('#on'),size:g('#os'),note:g('#oo'),dn});
   const k=S.outfits.findIndex(x=>x.id==o.id);if(k<0)S.outfits.push(o);else S.outfits[k]=o;persist(o);d.remove();outfits()};
  const del=d.querySelector('#odel');if(del)del.onclick=()=>{if(del.dataset.c!='1'){del.dataset.c='1';del.textContent='¿Seguro?';return}const x=S.outfits.find(x=>x.id==o.id);x.del=true;persist(x);d.remove();outfits()}}
 
@@ -683,6 +697,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='share')share();
  else if(a=='oadd')oSheet(null,v);
  else if(a=='oshot')oShot(v);
+ else if(a=='ogrp'){if(e.target.closest('.oplus'))return;ui.open[v]=!ui.open[v];outfits()}
+ else if(a=='odn'){e.stopPropagation();const o=S.outfits.find(x=>x.id==v);o.dn=o.dn=='dia'?'noche':'dia';persist(o);outfits()}
  else if(a=='oedit')oSheet(live(S.outfits).find(x=>x.id==v));
  else if(a=='editfruit')fruitSheet(+v);
  else if(a=='links'){e.stopPropagation();const [k,id]=v.split(':');const o=(k=='w'?S.wish:S.items).find(x=>x.id==id);if(o)linkSheet(o)}
