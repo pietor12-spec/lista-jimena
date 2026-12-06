@@ -217,7 +217,7 @@ button.wlink{width:100%;cursor:pointer;font-family:inherit}
 .oed{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px;cursor:pointer}
 .osh{cursor:pointer;background:var(--card2);border-radius:12px;padding:10px 12px}.osub.closed .ogrid{display:none}.osub.closed .osh .chev{transform:rotate(-90deg)}.osh .chev{color:var(--mu);transition:.2s}
 .osub{margin:0 0 8px}.osub:not(.closed) .osh{margin-bottom:10px}
-.odfw{display:flex;align-items:center;gap:10px}.odf{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}.odf button{border:0;background:none;font-size:17px;width:34px;height:30px;border-radius:99px;cursor:pointer;opacity:.55}.odf button.on{background:var(--card2);opacity:1;box-shadow:0 0 0 2px var(--ac,#7dd3fc) inset}
+.onw,.odfw .sect{white-space:nowrap}.odfw{display:flex;align-items:center;gap:10px}.odf{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}.odf button{border:0;background:none;font-size:17px;width:34px;height:30px;border-radius:99px;cursor:pointer;opacity:.55}.odf .odall{width:auto;padding:0 10px;font-size:12px;font-weight:900;color:var(--tx)}.odf button.on{background:var(--card2);opacity:1;box-shadow:0 0 0 2px var(--ac,#7dd3fc) inset}
 .secth{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.secth .sect{margin:0}.secth .btn{padding:9px 14px}
 .sect b{color:var(--tx);margin-left:6px;letter-spacing:.5px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -551,8 +551,8 @@ function outfits(){const O=live(S.outfits=S.outfits||[]),F=ui.odn||'',mt=o=>!F||
  const M=O.filter(o=>(!o.itemId||!R.some(i=>i.id==o.itemId))&&mt(o)),m={};M.forEach(o=>{const c=oRen(o.cat||'Otros');(m[c]=m[c]||[]).push(o)});
  const order=[...OCATS.filter(c=>m[c]),...Object.keys(m).filter(c=>!OCATS.includes(c)).sort((a,b)=>a.localeCompare(b,'es'))];
  const done=O.filter(o=>o.img).length;
- $('#body').innerHTML=`<div class="secth"><div class="odfw"><div class="sect">👗 Outfits <b>${done}</b></div><div class="odf"><button class="${F=='dia'?'on':''}" data-a="odf" data-v="dia" title="Solo de día">☀️</button><button class="${F=='noche'?'on':''}" data-a="odf" data-v="noche" title="Solo de noche">🌙</button></div></div><button class="btn" data-a="oadd">+ Otra prenda</button></div>
- ${F&&!linked&&!M.length?`<div class="empty">No hay prendas de ${F=='dia'?'día ☀️':'noche 🌙'} con foto todavía</div>`:''}${R.length?`<div class="note" style="margin:-4px 2px 14px">${F?`Viendo solo ${F=='dia'?'☀️ día':'🌙 noche'}. Toca otra vez para quitar el filtro.`:''} Sale sola la ropa que tenéis en Compras → Ropa. Toca 📷 para hacer la foto o elegirla de la galería.</div>${linked}`:'<div class="empty">Cuando marquéis ropa como comprada en Compras → Ropa, aparecerá aquí para hacerle foto 📸</div>'}
+ $('#body').innerHTML=`<div class="secth"><div class="odfw"><div class="sect">👗 Outfits <b>${done}</b></div><div class="odf"><button class="${F?'':'on'} odall" data-a="odf" data-v="">Todo</button><button class="${F=='dia'?'on':''}" data-a="odf" data-v="dia" title="Solo de día">☀️</button><button class="${F=='noche'?'on':''}" data-a="odf" data-v="noche" title="Solo de noche">🌙</button></div></div><button class="btn onw" data-a="oadd">+ Prenda</button></div>
+ ${F&&!linked&&!M.length?`<div class="empty">No hay prendas de ${F=='dia'?'día ☀️':'noche 🌙'} con foto todavía</div>`:''}${R.length?`<div class="note" style="margin:-4px 2px 14px">${F?`Viendo solo ${F=='dia'?'☀️ día':'🌙 noche'}. Toca «Todo» para verlo todo.`:''} Sale sola la ropa que tenéis en Compras → Ropa. Toca 📷 para hacer la foto o elegirla de la galería.</div>${linked}`:'<div class="empty">Cuando marquéis ropa como comprada en Compras → Ropa, aparecerá aquí para hacerle foto 📸</div>'}
  ${order.length?`<div class="sect" style="margin:22px 2px 12px">✨ Otras prendas</div>`+order.map(c=>{const key='oc:'+c,op=F?true:!!ui.open[key];return `<div class="ogrp ${op?'':'closed'}"><div class="oh" data-a="ogrp" data-v="${esc(key)}"><span>${OEMO[c]||'✨'} ${esc(c)}</span><small>${m[c].length}</small><button class="oed" data-a="ogren" data-v="${esc(c)}" title="Cambiar nombre">✎</button><button class="oplus" data-a="oadd" data-v="${esc(c)}">+</button><span class="chev">▾</span></div>
  <div class="ogrid">${op?m[c].map(card).join(''):''}</div></div>`}).join(''):''}`}
 function oGroup(i){if(i.ogroup)return oRen(i.ogroup);const w0=(i.name||'').trim().split(/[\s/(,]+/)[0].toLowerCase(),w=w0.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -732,7 +732,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='oitem'){e.stopPropagation();oItemSheet(v)}
  else if(a=='ogrp'){if(e.target.closest('.oplus'))return;ui.open[v]=!ui.open[v];outfits()}
  else if(a=='ogren'){e.stopPropagation();oGroupSheet(v)}
- else if(a=='odf'){ui.odn=ui.odn==v?'':v;outfits()}
+ else if(a=='odf'){ui.odn=v&&ui.odn!=v?v:'';outfits()}
  else if(a=='odn'){e.stopPropagation();const o=S.outfits.find(x=>x.id==v);o.dn=o.dn=='dia'?'noche':'dia';persist(o);outfits()}
  else if(a=='oedit')oSheet(live(S.outfits).find(x=>x.id==v));
  else if(a=='editfruit')fruitSheet(+v);
