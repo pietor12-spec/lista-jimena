@@ -589,6 +589,7 @@ function oSheet(o,cat){const nw=!o;o=o?{...o}:{id:'o'+Date.now().toString(36),ca
  <div class="ophoto" id="oprev">${o.img?`<img src="${esc(imgUrl(o.img))}" alt="">`:'<span>📷</span>'}</div>
  <div class="row2" style="margin-top:10px"><label class="btn ghost phpick" style="margin:0!important">📷 Hacer / elegir foto<input id="of" type="file" accept="image/*" hidden></label><input id="oi" type="url" inputmode="url" placeholder="…o enlace de imagen" value="${esc(/^https?:/.test(o.img||'')?o.img:'')}"></div>
  <label>Día o noche</label><div class="dnsel"><button type="button" data-dn="dia" class="${o.dn=='dia'?'on':''}">☀️ Día</button><button type="button" data-dn="noche" class="${o.dn=='noche'?'on':''}">🌙 Noche</button></div>
+ ${o.itemId?(()=>{const it=S.items.find(i=>i.id==o.itemId),gg=it?oGroup(it):'',op=live(S.items).filter(i=>i.cat=='Ropa'&&i.status=='Comprado'&&oGroup(i)==gg);return op.length>1?`<label>Va en</label><select id="oit">${op.map(i=>`<option value="${esc(i.id)}" ${i.id==o.itemId?'selected':''}>${esc(i.name)}</option>`).join('')}</select>`:''})():''}
  <div style="${o.itemId?'display:none':''}"><label>Tipo</label><input id="oc" list="ocl" value="${esc(o.cat||'')}"><datalist id="ocl">${cs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
  <div class="row2"><div><label>Nombre</label><input id="on" value="${esc(o.name||'')}" placeholder="${o.itemId?'Ej. Body blanco con osito':'Ej. Pijama rosa estrellas'}"></div><div><label>Talla</label><input id="os" value="${esc(o.size||'')}" placeholder="0-1 m"></div></div>
  <label>Nota</label><input id="oo" value="${esc(o.note||'')}" placeholder="Ej. regalo de la abuela, para la salida del hospital">
@@ -602,7 +603,7 @@ function oSheet(o,cat){const nw=!o;o=o?{...o}:{id:'o'+Date.now().toString(36),ca
   if(shot){ok.disabled=true;ok.textContent='Subiendo foto…';try{o.img=await uploadPhoto(o.id,shot)}catch(x){ok.disabled=false;ok.textContent='Guardar';toast('No se pudo subir la foto. ¿Hay conexión?');return}}
   else if(g('#oi'))o.img=safeUrl(g('#oi'))||o.img||'';
   if(!o.img&&!g('#on')&&!shot){toast('Pon al menos una foto o un nombre');return}
-  Object.assign(o,{cat:o.itemId?'Ropa':(g('#oc')||'Otros'),name:g('#on'),size:g('#os'),note:g('#oo'),dn});
+  Object.assign(o,{cat:o.itemId?'Ropa':(g('#oc')||'Otros'),name:g('#on'),size:g('#os'),note:g('#oo'),dn});if(o.itemId&&d.querySelector('#oit')){o.itemId=d.querySelector('#oit').value;ui.open['os:'+o.itemId]=true};
   const k=S.outfits.findIndex(x=>x.id==o.id);if(k<0)S.outfits.push(o);else S.outfits[k]=o;persist(o);d.remove();outfits()};
  const del=d.querySelector('#odel');if(del)del.onclick=()=>{if(del.dataset.c!='1'){del.dataset.c='1';del.textContent='¿Seguro?';return}const x=S.outfits.find(x=>x.id==o.id);x.del=true;persist(x);d.remove();outfits()}}
 
