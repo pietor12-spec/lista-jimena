@@ -467,7 +467,6 @@ function wish(){const W=live(S.wish=S.wish||[]),got=W.filter(w=>w.got).length;
  :`<div class="empty">Aún no hay nada. Toca «＋ Añadir producto» y pega el enlace de la tienda 🎁</div>`}`}
 function wSheet(w){const nw=!w;w=w?{...w}:{id:'w'+Date.now().toString(36),name:'',brand:'',price:null,url:'',note:''};
  const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>🎁 ${nw?'Añadir a la wishlist':'Editar regalo'}</h3>
- ${nw?`<label>Enlace del producto</label><input id="wq" type="url" inputmode="url" placeholder="Pega aquí el enlace de la tienda"><div class="note" id="wqs" style="margin-top:6px">Al pegarlo intento sacar el nombre y la foto solos.</div>`:''}
  <label>Qué</label><input id="wn" value="${esc(w.name)}" placeholder="Ej. Hamaca BabyBjörn">
  <div class="row2"><div><label>Marca / modelo</label><input id="wb" value="${esc(w.brand||'')}"></div><div><label>Precio aprox. (€)</label><input id="wp" type="number" step="0.01" inputmode="decimal" value="${w.price??''}"></div></div>
  <label>Enlaces de tienda (hasta 3)</label>${(()=>{const g=getUrls(w);return urlInputs(g,k=>`class="wu" data-k="${k}"`)})()}
@@ -497,7 +496,38 @@ function wSheet(w){const nw=!w;w=w?{...w}:{id:'w'+Date.now().toString(36),name:'
   const k=S.wish.findIndex(x=>x.id==w.id);if(k<0)S.wish.push(w);else S.wish[k]=w;persist(w);d.remove();wish()};
  const del=d.querySelector('#wdel');if(del)del.onclick=()=>{if(del.dataset.c!='1'){del.dataset.c='1';del.textContent='¿Seguro?';return}const x=S.wish.find(x=>x.id==w.id);x.del=true;persist(x);d.remove();wish()};
  if(nw)setTimeout(()=>d.querySelector('#wq').focus(),50)}
-async function linkMeta(u){try{const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(u));if(!r.ok)return null;const j=await r.json();if(j.status!='success')return null;const x=j.data||{},img=safeUrl(x.image&&x.image.url||'');let name=String(x.title||'').split(/\s[|·–—-]\s/)[0].trim().slice(0,80);return {img,name}}catch(e){return null}}
+async function linkMeta(u){const base='https://api.microlink.io/?url='+encodeURIComponent(u),
+ rules='&data.price.selector='+encodeURIComponent('meta[property="product:price:amount"],meta[property="og:price:amount"],meta[itemprop="price"],[itemprop="price"]')+'&data.price.attr=content'
+ +'&data.brand.selector='+encodeURIComponent('meta[property="product:brand"],meta[property="og:brand"],meta[itemprop="brand"]')+'&data.brand.attr=content';
+ const get=async q=>{try{const r=await fetch(q);if(!r.ok)return null;const j=await r.json();return j.status=='success'?j.data||{}:null}catch(e){return null}};
+ const x=await get(base+rules)||await get(base);if(!x)return null;
+ const img=safeUrl(x.image&&x.image.url||''),name=String(x.title||'').split(/\s[|·–—-]\s/)[0].trim().slice(0,80);
+ let price=String(x.price||'').replace(/[^\d.,]/g,'');if(/,\d{1,2}$/.test(price))price=price.replace(/\./g,'').replace(',','.');else price=price.replace(/,/g,'');price=parseFloat(price);
+ return {img,name,brand:String(x.brand||x.publisher||'').trim().slice(0,40),price:isFinite(price)&&price>0?Math.round(price*100)/100:null}}
+function wAdd(){const w={id:'w'+Date.now().toString(36),name:'',brand:'',price:null,url:'',note:''};
+ const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>🎁 Añadir a la wishlist</h3>
+ <label>Enlace del producto</label><input id="aq" type="url" inputmode="url" placeholder="Pega aquí el enlace de la tienda">
+ <div class="note" id="aqs" style="margin-top:6px">Al pegarlo relleno solo la foto, el nombre, la marca y el precio.</div>
+ <label>Foto</label><div class="phrow"><div class="phprev" id="aprev">📷</div>
+ <div class="phbtns"><label class="btn ghost phpick">📷 Elegir foto<input id="af" type="file" accept="image/*" hidden></label><button class="btn ghost" id="aauto" type="button">✨ Foto del enlace</button></div></div>
+ <label>Nombre</label><input id="an" placeholder="Se rellena solo">
+ <div class="row2"><div><label>Marca</label><input id="ab" placeholder="Se rellena sola"></div><div><label>Precio (€)</label><input id="ap" type="number" step="0.01" inputmode="decimal" placeholder="—"></div></div>
+ <div class="acts"><button class="btn ghost" data-a="closehelp">Cancelar</button><button class="btn" id="aok">Guardar</button></div></div>`;document.body.appendChild(d);
+ const $d=q=>d.querySelector(q),g=q=>$d(q).value.trim(),prev=$d('#aprev'),say=t=>$d('#aqs').textContent=t;let shot=null,img='',last='';
+ $d('#af').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{shot=await shrink(f);img='';prev.innerHTML=`<img src="${shot}" alt="">`}catch(x){toast('No pude leer esa foto')}};
+ const auto=async force=>{const u=safeUrl(g('#aq'));if(!u){if(force)toast('Pega antes el enlace de la tienda');return}if(u==last&&!force)return;last=u;say('Buscando datos del producto…');
+  const m=await linkMeta(u);if(!d.isConnected)return;
+  if(!m){say('No pude leer esta tienda. Rellena tú los datos y elige la foto con 📷.');return}
+  if(m.img&&!shot){img=m.img;prev.innerHTML=`<img src="${esc(m.img)}" alt="" onerror="this.parentNode.innerHTML='📷'">`}
+  if(m.name&&!g('#an'))$d('#an').value=m.name;if(m.brand&&!g('#ab'))$d('#ab').value=m.brand;if(m.price&&!g('#ap'))$d('#ap').value=m.price;
+  const miss=[!m.img&&'foto',!m.name&&'nombre',!m.brand&&'marca',!m.price&&'precio'].filter(Boolean);
+  say(miss.length?`Listo, pero falta: ${miss.join(', ')}. Ponlo tú si quieres.`:'Todo relleno ✓ Revisa y guarda.')};
+ const aq=$d('#aq');aq.addEventListener('change',()=>auto());aq.addEventListener('paste',()=>setTimeout(()=>auto(),30));
+ $d('#aauto').onclick=()=>auto(true);
+ $d('#aok').onclick=async()=>{const u=safeUrl(g('#aq')),n=g('#an');if(!u&&!n){toast('Pega el enlace del producto');aq.focus();return}if(!n){toast('Ponle un nombre');$d('#an').focus();return}
+  const ok=$d('#aok');if(shot){ok.disabled=true;ok.textContent='Subiendo foto…';try{w.img=await uploadPhoto(w.id,shot)}catch(x){ok.disabled=false;ok.textContent='Guardar';toast('No se pudo subir la foto. ¿Hay conexión?');return}}else if(img)w.img=img;
+  Object.assign(w,{name:n,brand:g('#ab'),price:g('#ap')===''?null:+g('#ap')});setUrls(w,[u]);S.wish=S.wish||[];S.wish.push(w);persist(w);d.remove();wish();toast('Añadido a la wishlist 🎁')};
+ setTimeout(()=>aq.focus(),50)}
 function wFromItem(i){S.wish=S.wish||[];const ex=live(S.wish).find(w=>w.itemId==i.id&&!w.got);if(ex){Object.assign(ex,{name:i.name||ex.name,brand:i.brand||'',price:i.price||null});const L=getUrls(i);if(L.length)setUrls(ex,L);persist(ex);return 'upd'}const w={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),itemId:i.id,name:i.name,brand:i.brand||'',price:i.price||null,url:i.url||'',note:''};setUrls(w,getUrls(i));S.wish.push(w);persist(w);return 'new'}
 function wPick(){const inW=new Set(live(S.wish||[]).map(w=>w.itemId));const V=live(S.items).filter(i=>i.status=='Visto'&&!inW.has(i.id)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
  const d=document.createElement('div');d.className='ov';d.dataset.a='closehelp';d.innerHTML=`<div class="sh"><h3>👀 Elegir de lo que tenéis visto</h3>
@@ -769,7 +799,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='links'){e.stopPropagation();const [k,id]=v.split(':');const o=(k=='w'?S.wish:S.items).find(x=>x.id==id);if(o)linkSheet(o)}
  else if(a=='qm'||a=='qp'){e.stopPropagation();const i=it();bumpQty(i,a=='qp'?1:-1);const sc=scrollY;render();scrollTo(0,sc)}
  else if(a=='wadd')wSheet();
- else if(a=='wnew')wSheet();
+ else if(a=='wnew')wAdd();
  else if(a=='wshare')wShare();
  else if(a=='wedit')wSheet(live(S.wish).find(x=>x.id==v));
  else if(a=='wgot'){e.stopPropagation();const w=S.wish.find(x=>x.id==v);w.got=!w.got;persist(w);const i=w.itemId&&live(S.items).find(x=>x.id==w.itemId);if(i){bumpQty(i,w.got?1:-1);persist(i);toast(w.got?`Sumado 1 a «${i.name}» ✓`:`Restado 1 a «${i.name}»`)}wish()}
