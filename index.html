@@ -506,6 +506,12 @@ function priceIn(txt){txt=String(txt||'');if(!txt)return null;const R=/(\d{1,3}(
 function ldPrice(arr){const L=[].concat(arr||[]);for(const raw of L){try{const walk=o=>{if(!o||typeof o!='object')return null;if(Array.isArray(o)){for(const x of o){const r=walk(x);if(r)return r}return null}
   const of=o.offers;if(of){for(const x of [].concat(of)){const v=toNum(x&&(x.price??x.lowPrice??(x.priceSpecification&&x.priceSpecification.price)));if(v)return v}}
   for(const k in o){if(typeof o[k]=='object'){const r=walk(o[k]);if(r)return r}}return null};const r=walk(JSON.parse(raw));if(r)return r}catch(e){}}return null}
+function shortName(t,pub){t=String(t||'').split(/\s[|·–—]\s|\s-\s/)[0].replace(/^\s*comprar\s+/i,'').replace(/\s+(online|al mejor precio)\s*$/i,'');
+ if(pub){const p=String(pub).trim();if(p)t=t.replace(new RegExp('\\b'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','ig'),'')}
+ t=t.split(/[,(:;]|\s(?:con|para|en|tipo|modelo|ref\.?|talla|color)\s|\s\d{1,3}\s?%/i)[0].replace(/\s+/g,' ').trim();
+ let w=t.split(' ').slice(0,6);while(w.length>2&&/^(de|del|la|el|los|las|y|e|o|a|al|un|una|para|con|en|-)$/i.test(w[w.length-1]))w.pop();
+ t=w.join(' ');while(t.length>38&&w.length>2){w.pop();while(w.length>2&&/^(de|del|la|el|los|las|y|e|o|a|al|un|una)$/i.test(w[w.length-1]))w.pop();t=w.join(' ')}
+ return t?t[0].toUpperCase()+t.slice(1):''}
 async function linkMeta(u){const base='https://api.microlink.io/?url='+encodeURIComponent(u),E=encodeURIComponent,
  rules='&data.ld.selectorAll='+E('script[type="application/ld+json"]')+'&data.ld.attr=html'
  +'&data.price.selector='+E('meta[property="product:price:amount"],meta[property="og:price:amount"],meta[itemprop="price"],[itemprop="price"]')+'&data.price.attr=content'
@@ -514,7 +520,7 @@ async function linkMeta(u){const base='https://api.microlink.io/?url='+encodeURI
  +'&data.brand.selector='+E('meta[property="product:brand"],meta[property="og:brand"],meta[itemprop="brand"]')+'&data.brand.attr=content';
  const get=async q=>{try{const r=await fetch(q);if(!r.ok)return null;const j=await r.json();return j.status=='success'?j.data||{}:null}catch(e){return null}};
  const x=await get(base+rules)||await get(base);if(!x)return null;
- const img=safeUrl(x.image&&x.image.url||''),name=String(x.title||'').split(/\s[|·–—-]\s/)[0].trim().slice(0,80);
+ const img=safeUrl(x.image&&x.image.url||''),name=shortName(x.title,x.publisher);
  const price=ldPrice(x.ld)||toNum(x.price)||priceIn(x.ptxt)||priceIn(x.body)||priceIn(x.description);
  return {img,name,brand:String(x.brand||x.publisher||'').trim().slice(0,40),price}}
 function wAdd(){const w={id:'w'+Date.now().toString(36),name:'',brand:'',price:null,url:'',note:''};
