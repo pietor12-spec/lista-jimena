@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T18:14:37.102Z",
+ "updated": "2026-12-30T10:39:28.739Z",
  "items": [
   {
    "name": "Bañera plegable",
@@ -380,6 +380,18 @@
    "note": "Pack de 4 blancos",
    "got": false,
    "img": "fotos/wmxm16aqwi0k-mxm17vrm.jpg"
+  },
+  {
+   "name": "Woodies Noble 2",
+   "brand": "Hola BB",
+   "price": 336,
+   "url": "https://share.google/1TsOfi1sNixDeNZvw",
+   "urls": [
+    "https://share.google/1TsOfi1sNixDeNZvw"
+   ],
+   "note": "",
+   "got": false,
+   "img": "https://holabb.es/cdn/shop/files/Noblecotbed.png?v=1791971504"
   }
  ]
 }
